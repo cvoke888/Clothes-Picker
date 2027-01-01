@@ -23,7 +23,7 @@ button:active,.btn:active{transform:translateY(2px);box-shadow:inset 0 2px 5px #
 .seg button{padding:9px 4px;box-shadow:none;border:0;background:none}.seg .on{background:var(--pri)}
 nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;display:flex;justify-content:space-between;padding:7px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px #0003}
 nav button{padding:10px 7px;font-size:11.5px;border:0;background:none;box-shadow:none}nav .on{background:var(--pri)}
-#stage{position:relative}
+#stage{position:relative;margin-bottom:30px}
 .body{position:relative;width:min(66vw,31vh,240px);min-width:170px;aspect-ratio:1/2;margin:auto}
 #doll{position:absolute;inset:0;width:100%;height:100%}
 .wear{position:absolute;transform-origin:top center;pointer-events:none}
@@ -33,8 +33,7 @@ nav button{padding:10px 7px;font-size:11.5px;border:0;background:none;box-shadow
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tile{background:var(--sec);border-radius:22px;padding:7px;text-align:center;font-size:12px}
 .tile img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
-.dirty img{filter:sepia(.4) saturate(1.7) hue-rotate(-30deg)}
-.tile.dirty{background:#ffe0e0;color:#5a1a1a}.tile.on{outline:3px solid var(--pri)}
+.tile.on{outline:3px solid var(--pri)}
 .big{display:block;width:100%;height:32vh;object-fit:contain;margin-bottom:10px}
 .look{padding:0;border-radius:22px;overflow:hidden}.look img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
 canvas{width:100%;border-radius:22px;touch-action:none;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/20px 20px}
@@ -48,7 +47,6 @@ h1{font-size:36px;font-weight:300;letter-spacing:-.5px;line-height:1.1}h2{font-w
 button,.btn{font-weight:600;border:1px solid var(--line);box-shadow:inset 0 1px 1px #fffd,inset 0 -8px 14px #ffffff26,0 8px 20px #0000001c}
 button,.btn,.panel,nav,#note{-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
 .panel{border:1px solid var(--line)}nav button,.seg button{border:0;box-shadow:none}
-.dirty img{filter:brightness(1.15) sepia(.4) saturate(1.6) hue-rotate(-30deg) opacity(.85)}
 #fit{position:relative;height:300px;overflow:hidden;border-radius:28px;border:1px solid var(--line);background:var(--sec);margin:10px 0}
 #fit .body{width:150px;min-width:0;margin:0}
 .guide{position:absolute;border:1.5px dashed var(--ink);border-radius:10px;z-index:5;opacity:.6}
@@ -62,11 +60,15 @@ button.slotname{padding:8px 6px;box-shadow:0 4px 10px #0002;border:1px dashed va
 nav{padding:7px;gap:4px}nav button{padding:12px 4px;font-size:12px}
 @keyframes nudge{from{opacity:.2;translate:var(--from) 0}}
 @media(prefers-reduced-motion:no-preference){.nudge img{animation:nudge .25s ease-out}}
+.tile,.wear{position:relative}.wear{position:absolute;pointer-events:auto;cursor:pointer}
+.tile.dirty::after,.wear.dirty::after,div.dirty::after{content:"";position:absolute;inset:18%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 4l12 12M16 4L4 16' stroke='%23e0262f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+div.dirty{position:relative}.arrow{z-index:6}
+.zoom{overflow:auto;max-height:55vh;border-radius:22px;margin:8px 0}.zoom canvas{border-radius:0;display:block}
 </style></head><body>
 <div id="sky"></div><main><div id="note" role="status"></div><div id="view">Opening your closet…</div></main><nav id="nav"></nav>
 <script>
 const CATS=[['top','Tops'],['bottom','Bottoms'],['shoes','Shoes']];
-const BACKS={sunny:['Sunny day','linear-gradient(170deg,#bfe3fb,#fff3df 55%,#ffd5b5)','#ffffff80 #3d2a20 #ffffffb3 #3d2a20 #ffffff #ffffff80'],night:['Night','linear-gradient(170deg,#141630,#2a2857 55%,#53467f)','#ffffff1a #f4f1ff #ffffff40 #e6defc #1d1a38 #ffffff1f'],rainy:['Rainy day','linear-gradient(170deg,#8e9dc0,#b9c4e0 55%,#dbe1f2)','#ffffff73 #1c2440 #ffffffa6 #2b3766 #ffffff #ffffff73'],coffee:['Coffee shop','linear-gradient(170deg,#f1e2cf,#d3b190 60%,#b38a6a)','#ffffff73 #33200f #ffffffa6 #3f2717 #ffffff #ffffff73'],office:['Office','linear-gradient(170deg,#dfe6e8,#c5d6da)','#ffffff80 #1e3034 #ffffffb3 #1e3034 #ffffff #ffffff80']};
+const BACKS={sunny:['Sunny day','linear-gradient(170deg,#bfe3fb,#fff3df 55%,#ffd5b5)','#ffffff80 #3d2a20 #ffffffb3 #3d2a20 #ffffff #ffffff80'],night:['Night','linear-gradient(170deg,#141630,#2a2857 55%,#53467f)','#ffffff1a #f4f1ff #ffffff40 #e6defc #1d1a38 #ffffff1f'],rainy:['Rainy day','linear-gradient(170deg,#4c5a82,#7885aa 55%,#a0aac6)','#ffffff73 #1c2440 #ffffffa6 #2b3766 #ffffff #ffffff73'],coffee:['Coffee shop','linear-gradient(170deg,#f1e2cf,#d3b190 60%,#b38a6a)','#ffffff73 #33200f #ffffffa6 #3f2717 #ffffff #ffffff73'],office:['Office','linear-gradient(170deg,#dfe6e8,#c5d6da)','#ffffff80 #1e3034 #ffffffb3 #1e3034 #ffffff #ffffff80']};
 let docs={},col=null,assets=null,tab='Outfit',pickId={},filter='all',month=new Date(),day=iso(new Date()),sel=null,shot=null,ready=false;
 const $=s=>document.querySelector(s);
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -92,7 +94,7 @@ function lock(date){const ids=current().filter(Boolean).map(i=>i.id);if(!ids.len
 
 function fitter(id,i){const{id:_,...d}=i,box=el('div',{id:'fit'}),live={cat:i.cat,len:i.len,size:i.size||1,dy:i.dy||0,dx:i.dx||0,src:i.src};show(box,live);
  const row=(label,key,min,max,step)=>el('label',{},label,el('input',{type:'range',min,max,step,value:live[key],oninput:e=>{live[key]=+e.target.value;show(box,live)},onchange:()=>put(id,{...d,size:live.size,dy:live.dy,dx:live.dx})}));
- return[box,row('Size','size',.6,1.5,.02),row('Move up or down','dy',-15,15,.5),row('Move left or right','dx',-20,20,.5),btn('Recenter',()=>put(id,{...d,size:live.size,dx:0,dy:0}))]}
+ return[box,row('Size','size',.5,2.5,.02),row('Move up or down','dy',-15,15,.5),row('Move left or right','dx',-20,20,.5),btn('Recenter',()=>put(id,{...d,size:live.size,dx:0,dy:0}))]}
 function itemPage(i){
  const{id,...d}=i,worn=wornDates(i),img=pic(i);img.className='big';
  const note=el('textarea',{value:i.note||'',placeholder:'Fit, what it goes with, how to wash it…',ariaLabel:'Notes',oninput:e=>{docs[id].note=e.target.value;local();if(col)col.doc(id).set(docs[id]).catch(()=>say('That note didn’t save.'))}});
@@ -105,10 +107,14 @@ function itemPage(i){
   btn('Delete item',e=>{if(e.target.textContent==='Delete item')return e.target.textContent='Tap again to delete';sel=null;drop(id);if(i.asset&&assets)assets.delete(i.asset).catch(()=>{})})]}
 const ZONES={top:[-5,21,110,33],bottom:[14,50,72,43],shoes:[22,90,56,10]};
 const doll=()=>{const f=el('div',{className:'body'});f.innerHTML='<svg id="doll" viewBox="0 0 200 400" aria-hidden="true"><defs><linearGradient id="g"><stop offset="0" stop-color="#9c9da1"/><stop offset=".22" stop-color="#dcdde0"/><stop offset=".42" stop-color="#f7f7f8"/><stop offset=".75" stop-color="#c9cacd"/><stop offset="1" stop-color="#929397"/></linearGradient><radialGradient id="h" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d6d7da"/><stop offset="1" stop-color="#909195"/></radialGradient></defs><radialGradient id="k" gradientUnits="userSpaceOnUse" cx="85" cy="150" r="260"><stop offset="0" stop-color="#fbfbfc"/><stop offset=".35" stop-color="#d6d7da"/><stop offset="1" stop-color="#a2a3a8"/></radialGradient><clipPath id="c"><path d="M87 73Q87 84 75 87Q52 93 47 120L33 194Q25 209 34 227Q40 235 43 231L39 216L46 213L50 222Q58 214 51 198L66 134V214L68 358Q58 384 66 388H93Q99 386 96 358L98 238Q100 231 102 238L104 358Q101 386 107 388H134Q142 384 132 358L134 214V134L149 198Q142 214 150 222L154 213L161 216L157 231Q160 235 166 227Q175 209 167 194L153 120Q148 93 125 87Q113 84 113 73Z"/></clipPath><filter id="sh" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter><path fill="url(#k)" d="M87 73Q87 84 75 87Q52 93 47 120L33 194Q25 209 34 227Q40 235 43 231L39 216L46 213L50 222Q58 214 51 198L66 134V214L68 358Q58 384 66 388H93Q99 386 96 358L98 238Q100 231 102 238L104 358Q101 386 107 388H134Q142 384 132 358L134 214V134L149 198Q142 214 150 222L154 213L161 216L157 231Q160 235 166 227Q175 209 167 194L153 120Q148 93 125 87Q113 84 113 73Z"/><g clip-path="url(#c)" fill="none"><path d="M87 73Q87 84 75 87Q52 93 47 120L33 194Q25 209 34 227Q40 235 43 231L39 216L46 213L50 222Q58 214 51 198L66 134V214L68 358Q58 384 66 388H93Q99 386 96 358L98 238Q100 231 102 238L104 358Q101 386 107 388H134Q142 384 132 358L134 214V134L149 198Q142 214 150 222L154 213L161 216L157 231Q160 235 166 227Q175 209 167 194L153 120Q148 93 125 87Q113 84 113 73Z" stroke="#6f7077" stroke-width="15" opacity=".6" filter="url(#sh)"/><g stroke="#fff" stroke-linecap="round" filter="url(#soft)"><path stroke-width="8" d="M75 98Q60 104 56 125L43 188M79 225V352M112 225V352"/></g></g><circle cx="100" cy="43" r="34" fill="url(#h)"/><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3.5"/></filter><ellipse cx="87" cy="27" rx="9" ry="6" fill="#fff"/><g fill="#fff"><ellipse cx="82" cy="112" rx="11" ry="17" opacity=".8" filter="url(#soft)"/><ellipse cx="79" cy="103" rx="4" ry="7" transform="rotate(30 79 103)"/></g></svg>';return f};
-function trim(){const{width:w,height:h}=shot.canvas,p=shot.ctx.getImageData(0,0,w,h).data;let a=w,b=h,c=0,d=0;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>20){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
- if(c<=a||d<=b)return null;const k=Math.min(1,500/Math.max(c-a,d-b)),out=el('canvas',{width:Math.ceil((c-a)*k),height:Math.ceil((d-b)*k)});out.getContext('2d').drawImage(shot.canvas,a,b,c-a,d-b,0,0,out.width,out.height);return out}
-function preview(box=$('#fit')){if(!box||!shot)return;const out=trim();show(box,{cat:shot.cat,len:shot.len,size:shot.size,dy:shot.dy,dx:shot.dx,src:out&&out.toDataURL()})}
+function trim(){const{width:w,height:h}=shot.canvas,img=shot.ctx.getImageData(0,0,w,h),p=img.data,id=new Int32Array(w*h),size=[0];
+ for(let s=0;s<w*h;s++){if(id[s]||p[s*4+3]<=20)continue;const n=size.length,q=[s];let c=0;id[s]=n;while(q.length){const m=q.pop(),x=m%w;c++;for(const t of[x?m-1:-1,x<w-1?m+1:-1,m-w,m+w])if(t>=0&&t<w*h&&!id[t]&&p[t*4+3]>20){id[t]=n;q.push(t)}}size.push(c)}
+ const big=size.reduce((m,v)=>Math.max(m,v),0);let a=w,b=h,c=0,d=0;
+ for(let s=0;s<w*h;s++){if(!id[s]||size[id[s]]<big*.05){p[s*4+3]=0;continue}const x=s%w,y=(s/w)|0;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);
+  if((x&&!id[s-1])||(x<w-1&&!id[s+1])||(y&&!id[s-w])||(y<h-1&&!id[s+w]))p[s*4+3]*=.5}
+ if(c<=a||d<=b)return null;c++;d++;const full=el('canvas',{width:w,height:h});full.getContext('2d').putImageData(img,0,0);
+ const k=Math.min(1,900/Math.max(c-a,d-b)),out=el('canvas',{width:Math.round((c-a)*k),height:Math.round((d-b)*k)}),g=out.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(full,a,b,c-a,d-b,0,0,out.width,out.height);return out}
+function preview(box=$('#fit')){if(!box||!shot)return;if(!shot.url)shot.url=trim()?.toDataURL();show(box,{cat:shot.cat,len:shot.len,size:shot.size,dy:shot.dy,dx:shot.dx,src:shot.url})}
 function show(box,it){const f=doll(),z=ZONES[it.cat],len=it.cat==='bottom'?{short:18,knee:28,long:43}[it.len||'long']:z[3];
  const zoom={top:1.5,bottom:1.5,shoes:2.6}[it.cat],mid=(z[1]+len/2)*3;
  Object.assign(f.style,{position:'absolute',left:'calc(50% - 75px)',top:150-mid+'px',transform:'scale('+zoom+')',transformOrigin:'75px '+mid+'px'});
@@ -118,10 +124,11 @@ function slider(label,min,max,step,value,fn){return el('label',{},label,el('inpu
 const LENS=[['short','Shorts'],['knee','Knee length'],['long','Full length']];
 function garment(i){const len=i.len||'long',b=[...ZONES[i.cat]];if(i.cat==='bottom')b[3]={short:18,knee:28,long:43}[len];b[1]+=i.dy||0;b[0]+=i.dx||0;
  const e=el('div',{className:'wear'+(isDirty(i)?' dirty':'')},pic(i));Object.assign(e.style,{left:b[0]+'%',top:b[1]+'%',width:b[2]+'%',height:b[3]+'%',zIndex:{bottom:1,shoes:2,top:3}[i.cat],transform:'scale('+(i.size||1)+')'});return e}
-let look=null,draft=null,addCat='top',flash=null,sceneX=0;
+let look=null,draft=null,addCat='top',flash=null,sceneX=0,naming=false;
 async function shrink(file){const bmp=await createImageBitmap(file),k=Math.min(1,900/Math.max(bmp.width,bmp.height)),c=el('canvas',{width:Math.round(bmp.width*k),height:Math.round(bmp.height*k)});c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c}
 const views={
 Outfit(){
+ if(naming||!docs.prefs?.name){const f=el('input',{type:'text',placeholder:'Your name',maxLength:20,value:docs.prefs?.name||'',ariaLabel:'Your name'});return[el('h1',{},'What’s your name?'),f,el('div',{className:'row'},btn('Start my closet',()=>{const name=f.value.trim();if(name){naming=false;put('prefs',{...docs.prefs,kind:'prefs',name})}},'main'))]}
  const now=current(),fig=doll();
  const stage=el('div',{id:'stage'},fig),chips=[];
  CATS.forEach(([c,label],n)=>{const i=now[n],y=['37%','69%','94%'][n];
@@ -129,26 +136,28 @@ Outfit(){
   [['‹',-1,'left','Previous '],['›',1,'right','Next ']].forEach(([t,d,side,w])=>{const a=btn(t,()=>move(d),'arrow');a.style.top=y;a.style[side]='0';a.disabled=!i;a.ariaLabel=w+label;stage.append(a)});
   const tag=i?el('span',{className:'slotname'+(flash?.c===c?' hot':'')},label):btn('+ No '+label.toLowerCase(),()=>{addCat=c;if(shot)shot.cat=c;go('Add')},'slotname');tag.style.top='calc('+y+' + 27px)';stage.append(tag);
   if(!i)return;
-  const g=garment(i);if(flash?.c===c){g.classList.add('nudge');g.style.setProperty('--from',flash.d*18+'px')}fig.append(g);
+  const g=garment(i);g.onclick=()=>{go('Closet');sel=i.id;render()};if(flash?.c===c){g.classList.add('nudge');g.style.setProperty('--from',flash.d*18+'px')}fig.append(g);
   if(isDirty(i))chips.push(btn((i.name||label)+': '+status(i)+'. Mark clean',()=>wash(i)))});
  const worn=docs['wear-'+iso(new Date())];
- const scenes=el('div',{className:'scenes',onscroll:e=>sceneX=e.target.scrollLeft},Object.entries(BACKS).map(([k,[name]])=>btn(name,()=>put('prefs',{kind:'prefs',bg:k}),(BACKS[docs.prefs?.bg]?docs.prefs.bg:'sunny')===k?'on':'')));
+ const scenes=el('div',{className:'scenes',onscroll:e=>sceneX=e.target.scrollLeft},Object.entries(BACKS).map(([k,[name]])=>btn(name,()=>put('prefs',{...docs.prefs,kind:'prefs',bg:k}),(BACKS[docs.prefs?.bg]?docs.prefs.bg:'sunny')===k?'on':'')));
  requestAnimationFrame(()=>scenes.scrollLeft=sceneX);
- return[el('h1',{},'Today’s outfit'),scenes,stage,
+ return[el('h1',{onclick:()=>{naming=true;render()},title:'Tap to change name'},docs.prefs.name+'’s Closet'),scenes,stage,
   el('div',{className:'row center'},chips),el('div',{className:'row center'},btn(worn?'Change today’s outfit to this':'Wear this today',()=>lock(iso(new Date())),'main'),btn('Shuffle',()=>{CATS.forEach(([c])=>{const l=items(c),ok=l.filter(i=>!isDirty(i)),p=ok.length?ok:l;if(p.length)pickId[c]=p[Math.floor(Math.random()*p.length)].id});render()}))]},
 Add(){
  const pickFile=(label,cam)=>{const f=el('input',{type:'file',accept:'image/*',onchange:e=>load(e.target.files[0])});if(cam)f.capture='environment';return el('label',{className:'btn'+(cam?' main':'')},label,f)};
  const out=[el('h1',{},'Add clothes'),el('p',{},'Lay one piece flat on a plain surface that contrasts with it, and leave space around the edges.'),el('div',{className:'row'},pickFile('Take a photo',true),pickFile('Choose a photo'))];
- if(shot){out.push(shot.canvas,el('p',{},'Tap a leftover patch, or drag your finger to erase.'),el('label',{},'Removal strength',el('input',{type:'range',min:0,max:110,value:shot.tol,onchange:e=>{shot.tol=+e.target.value;cut()}})),
+ if(shot){const modes=el('div',{className:'row'},[['erase','Erase'],['restore','Restore'],['move','Move']].map(([k,l])=>{const b=btn(l,()=>{shot.mode=k;[...modes.children].forEach(c=>c.classList.toggle('on',c===b));shot.canvas.style.touchAction=k==='move'?'auto':'none'},shot.mode===k?'on':'');return b}));
+  shot.canvas.style.width=shot.zoom*100+'%';
+  out.push(modes,el('div',{className:'zoom'},shot.canvas),slider('Zoom',1,4,.25,shot.zoom,v=>{shot.zoom=v;shot.canvas.style.width=v*100+'%'}),btn('Undo',()=>{shot.taps.pop();cut()}),el('p',{},'Tap a patch to clear it, or drag to erase. To scroll around when zoomed, choose Move.'),el('label',{},'Removal strength',el('input',{type:'range',min:0,max:110,value:shot.tol,onchange:e=>{shot.tol=+e.target.value;cut()}})),
   el('label',{},'Enhance',el('input',{type:'range',min:0,max:100,value:shot.boost,onchange:e=>{shot.boost=+e.target.value;cut()}})),
   el('label',{},'Lighten photo',el('input',{type:'range',min:0,max:90,value:shot.light,onchange:e=>{shot.light=+e.target.value;cut()}})),
   el('div',{className:'row'},CATS.map(([c,l])=>btn(l,()=>{shot.cat=c;render()},shot.cat===c?'on':''))),
   shot.cat==='bottom'&&el('div',{className:'row'},LENS.map(([k,l])=>btn(l,()=>{shot.len=k;render()},shot.len===k?'on':''))),
   el('h2',{},'Fit it to the mannequin'),el('p',{},'Line the item up with the dashed box.'),(()=>{const box=el('div',{id:'fit'});preview(box);return box})(),
-  slider('Size',.6,1.5,.02,shot.size,v=>{shot.size=v;preview()}),slider('Move up or down',-15,15,.5,shot.dy,v=>{shot.dy=v;preview()}),slider('Move left or right',-20,20,.5,shot.dx,v=>{shot.dx=v;preview()}),
+  slider('Size',.5,2.5,.02,shot.size,v=>{shot.size=v;preview()}),slider('Move up or down',-15,15,.5,shot.dy,v=>{shot.dy=v;preview()}),slider('Move left or right',-20,20,.5,shot.dx,v=>{shot.dx=v;preview()}),
   btn('Recenter',()=>{shot.dx=shot.dy=0;render()}),
   el('input',{type:'text',placeholder:'Name, like blue hoodie',value:shot.name,maxLength:40,oninput:e=>shot.name=e.target.value}),
-  el('div',{className:'row'},btn(shot.busy?'Saving…':'Save to closet',save,'main'),btn('Undo erasing',()=>{shot.taps=[];cut()})))}
+  el('div',{className:'row'},btn(shot.busy?'Saving…':'Save to closet',save,'main'),btn('Start over',()=>{shot.taps=[];cut()})))}
  return out},
 Closet(){
  if(docs[sel])return itemPage({id:sel,...docs[sel]});
@@ -181,28 +190,31 @@ Calendar(){
 function render(){if(!ready)return;const th=BACKS[docs.prefs?.bg]||BACKS.sunny;$('#sky').style.background=th[1];th[2].split(' ').forEach((v,n)=>document.documentElement.style.setProperty(['--card','--ink','--line','--pri','--on','--sec','--fig1','--fig2'][n],v));$('#view').className=tab==='Outfit'?'':'panel';$('#view').replaceChildren(...[views[tab]()].flat().filter(Boolean));$('#nav').replaceChildren(...Object.keys(views).map(t=>btn(t,()=>go(t),t===tab?'on':'')))}
 function go(t){tab=t;sel=null;look=null;say('');render();scrollTo(0,0)}
 
-async function load(file){if(!file)return;try{const bmp=await createImageBitmap(file),k=Math.min(1,700/Math.max(bmp.width,bmp.height));
- const canvas=el('canvas',{width:Math.round(bmp.width*k),height:Math.round(bmp.height*k)}),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+async function load(file){if(!file)return;try{const bmp=await createImageBitmap(file),k=Math.min(1,1200/Math.max(bmp.width,bmp.height));
+ const canvas=el('canvas',{width:Math.round(bmp.width*k),height:Math.round(bmp.height*k)}),ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
  const orig=ctx.getImageData(0,0,canvas.width,canvas.height);
  const clear=orig.data[3]<10;
- shot={canvas,ctx,orig,tol:clear?0:38,taps:[],light:0,boost:0,size:1,dy:0,dx:0,len:'long',cat:addCat,name:''};
- let last=null,moved=false;
- const at=e=>{const r=canvas.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*canvas.width),Math.floor((e.clientY-r.top)/r.height*canvas.height),14*canvas.width/r.width]};
- canvas.onpointerdown=e=>{last=at(e);moved=false;canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!last)return;const p=at(e);if(!moved&&Math.hypot(p[0]-last[0],p[1]-last[1])<p[2]/2)return;moved=true;const line=[last[0],last[1],p[0],p[1],p[2]];shot.taps.push(line);rub(ctx,line);last=p};
- canvas.onpointerup=()=>{if(last&&!moved&&last[0]>=0&&last[1]>=0&&last[0]<canvas.width&&last[1]<canvas.height){shot.taps.push([last[0],last[1]]);cut()}else preview();last=null};
- canvas.onpointercancel=()=>last=null;
+ shot={canvas,ctx,orig,tol:clear?0:38,taps:[],mode:'erase',zoom:1,light:0,boost:0,size:1,dy:0,dx:0,len:'long',cat:addCat,name:''};
+ let act=null,moved=false;
+ const at=e=>{const r=canvas.getBoundingClientRect(),k=canvas.width/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k,14*k]};
+ canvas.onpointerdown=e=>{if(shot.mode==='move')return;const[x,y,r]=at(e);act={pts:[[x,y]],r,back:shot.mode==='restore'};moved=false;canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!act)return;const[x,y]=at(e),[a,b]=act.pts[act.pts.length-1];if(!moved&&Math.hypot(x-a,y-b)<act.r/2)return;moved=true;act.pts.push([x,y]);paint(ctx,{...act,pts:[[a,b],[x,y]]})};
+ canvas.onpointerup=()=>{if(!act)return;if(moved){shot.taps.push(act);shot.url=null;preview()}else if(!act.back){shot.taps.push({x:Math.floor(act.pts[0][0]),y:Math.floor(act.pts[0][1])});cut()}act=null};
+ canvas.onpointercancel=()=>{act=null;cut()};
  say('');cut();render()}catch(e){say('That photo couldn’t be opened. Try a JPG or PNG.')}}
-function rub(c,[a,b,x,y,r]){c.save();c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineWidth=r*2;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();c.restore()}
-function cut(){const{orig,ctx,tol,taps}=shot,w=orig.width,h=orig.height,img=new ImageData(new Uint8ClampedArray(orig.data),w,h),p=img.data,seen=new Uint8Array(w*h);
- const flood=s=>{if(seen[s])return;const r=p[s*4],g=p[s*4+1],b=p[s*4+2],q=[s];seen[s]=1;while(q.length){const n=q.pop();p[n*4+3]=0;const x=n%w;for(const m of[x?n-1:-1,x<w-1?n+1:-1,n-w,n+w]){if(m<0||m>=w*h||seen[m])continue;if(Math.hypot(p[m*4]-r,p[m*4+1]-g,p[m*4+2]-b)<=tol){seen[m]=1;q.push(m)}}}};
+function paint(c,a){c.save();c.lineCap=c.lineJoin='round';c.lineWidth=a.r*2;if(a.back)c.strokeStyle=c.createPattern(shot.source,'no-repeat');else c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(...a.pts[0]);a.pts.forEach(p=>c.lineTo(...p));c.stroke();c.restore()}
+function cut(){const{orig,ctx,tol,taps}=shot,w=orig.width,h=orig.height,o=orig.data,img=new ImageData(new Uint8ClampedArray(o),w,h),p=img.data,seen=new Uint8Array(w*h);
+ const e=shot.boost,con=1+e/250,sat=1+e/160;
+ for(let i=0;i<p.length;i+=4){const l=.3*o[i]+.59*o[i+1]+.11*o[i+2];for(let k=0;k<3;k++)p[i+k]=(l+(o[i+k]-l)*sat-128)*con+128+shot.light}
+ shot.source=el('canvas',{width:w,height:h});shot.source.getContext('2d').putImageData(img,0,0);
+ const flood=s=>{if(seen[s])return;const r=o[s*4],g=o[s*4+1],b=o[s*4+2],q=[s];seen[s]=1;while(q.length){const n=q.pop(),x=n%w;p[n*4+3]=0;for(const m of[x?n-1:-1,x<w-1?n+1:-1,n-w,n+w]){if(m<0||m>=w*h||seen[m])continue;const j=m*4;if((o[j]-r)**2+(o[j+1]-g)**2+(o[j+2]-b)**2<=tol*tol){seen[m]=1;q.push(m)}}}};
  if(tol){for(let x=0;x<w;x++){flood(x);flood((h-1)*w+x)}for(let y=0;y<h;y++){flood(y*w);flood(y*w+w-1)}}
- taps.forEach(t=>{if(t.length===2)flood(t[1]*w+t[0])});if(shot.light)for(let i=0;i<p.length;i+=4){p[i]+=shot.light;p[i+1]+=shot.light;p[i+2]+=shot.light}if(shot.boost){const e=shot.boost,con=1+e/250,sat=1+e/160;for(let i=0;i<p.length;i+=4){const l=.3*p[i]+.59*p[i+1]+.11*p[i+2];for(let k=0;k<3;k++)p[i+k]=(l+(p[i+k]-l)*sat-128)*con+128}}ctx.putImageData(img,0,0);taps.forEach(t=>{if(t.length===5)rub(ctx,t)});preview()}
+ taps.forEach(t=>{if(!t.pts)flood(t.y*w+t.x)});ctx.putImageData(img,0,0);taps.forEach(t=>{if(t.pts)paint(ctx,t)});shot.url=null;preview()}
 async function save(){const s=shot;if(s.busy)return;const out=trim();
  if(!out)return say('The whole picture was erased. Lower the removal strength.');
  s.busy=true;render();
  try{const item={kind:'item',len:s.len,size:s.size,dy:s.dy,dx:s.dx,cat:s.cat,name:s.name.trim()};
-  if(col){if(!assets)throw 0;const blob=await new Promise(r=>out.toBlob(r,'image/webp',.85));const up=await assets.upload(blob);item.asset=up.id;item.src=up.url}else item.src=out.toDataURL('image/webp',.8);
+  if(col){if(!assets)throw 0;const blob=await new Promise(r=>out.toBlob(r,'image/webp',.85));const up=await assets.upload(blob);item.asset=up.id;item.src=up.url}else item.src=out.toDataURL('image/png');
   if(await put('i'+Date.now().toString(36),item)){shot=null;say('Saved to your closet.')}else s.busy=false}
  catch(e){s.busy=false;say('The photo didn’t upload. Ask the app’s owner to give you edit access, then try again.')}
  render()}
