@@ -52,6 +52,9 @@ button,.btn,.panel,nav,#note{-webkit-backdrop-filter:blur(18px) saturate(180%);b
 #fit{position:relative;height:300px;overflow:hidden;border-radius:28px;border:1px solid var(--line);background:var(--sec);margin:10px 0}
 #fit .body{width:150px;min-width:0;margin:0}
 .guide{position:absolute;border:1.5px dashed var(--ink);border-radius:10px;z-index:5;opacity:.6}
+.slotname{position:absolute;left:0;min-width:44px;max-width:76px;text-align:center;font-size:11px;font-weight:600;line-height:1.2;padding:3px 7px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+nav{left:8px;right:8px;padding:5px;gap:2px}nav button{flex:1 1 auto;padding:11px 3px;font-size:11px;letter-spacing:0}
+.backs{grid-template-columns:repeat(3,1fr);gap:8px}.backs button{height:104px;padding:7px 4px;border-radius:22px}.backs span{font-size:11px;line-height:1.2;padding:4px 7px}
 </style></head><body>
 <div id="sky"></div><main><div id="note" role="status"></div><div id="view">Opening your closet…</div></main><nav id="nav"></nav>
 <script>
@@ -80,27 +83,30 @@ const wash=i=>{const{id,...d}=i;return put(id,{...d,manual:false,washedDay:iso(n
 const current=()=>CATS.map(([c])=>{const l=lineup(c);return l.find(i=>i.id===pickId[c])||l[0]||null});
 function lock(date){const ids=current().filter(Boolean).map(i=>i.id);if(!ids.length)return say('Add some clothes first.');say('');current().forEach(i=>i&&(pickId[i.cat]=i.id));put('wear-'+date,{kind:'wear',date,ids,at:Date.now()})}
 
+function fitter(id,i){const{id:_,...d}=i,box=el('div',{id:'fit'}),live={cat:i.cat,len:i.len,size:i.size||1,dy:i.dy||0,src:i.src};show(box,live);
+ const row=(label,key,min,max,step)=>el('label',{},label,el('input',{type:'range',min,max,step,value:live[key],oninput:e=>{live[key]=+e.target.value;show(box,live)},onchange:()=>put(id,{...d,size:live.size,dy:live.dy})}));
+ return[box,row('Size','size',.6,1.5,.02),row('Move up or down','dy',-10,10,.5)]}
 function itemPage(i){
  const{id,...d}=i,worn=wornDates(i),img=pic(i);img.className='big';
  const note=el('textarea',{value:i.note||'',placeholder:'Fit, what it goes with, how to wash it…',ariaLabel:'Notes',oninput:e=>{docs[id].note=e.target.value;local();if(col)col.doc(id).set(docs[id]).catch(()=>say('That note didn’t save.'))}});
  return[btn('‹ Back to closet',()=>{sel=null;render()}),el('h1',{},i.name||'Unnamed'),el('div',{className:isDirty(i)?'dirty':''},img),el('p',{},status(i)),
   el('div',{className:'row'},btn('Wear it',()=>{pickId[i.cat]=id;go('Outfit')},'main'),i.cat!=='shoes'&&(isDirty(i)?btn('Mark clean',()=>wash(i)):btn('Mark dirty',()=>put(id,{...d,manual:true})))),
   el('h2',{},'Fit on the figure'),i.cat==='bottom'&&el('div',{className:'row'},LENS.map(([k,l])=>btn(l,()=>put(id,{...d,len:k}),(i.len||'long')===k?'on':''))),
-  el('label',{},'Size',el('input',{type:'range',min:.6,max:1.5,step:.02,value:i.size||1,onchange:e=>put(id,{...d,size:+e.target.value})})),
-  el('label',{},'Move up or down',el('input',{type:'range',min:-10,max:10,step:.5,value:i.dy||0,onchange:e=>put(id,{...d,dy:+e.target.value})})),
+  ...fitter(id,i),
   el('h2',{},'Notes'),note,el('h2',{},'Wear history'),
   worn.length?el('ul',{},worn.map(w=>el('li',{},new Date(w.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})))):el('p',{},'Not worn yet.'),
   btn('Delete item',e=>{if(e.target.textContent==='Delete item')return e.target.textContent='Tap again to delete';sel=null;drop(id);if(i.asset&&assets)assets.delete(i.asset).catch(()=>{})})]}
 const ZONES={top:[-5,21,110,33],bottom:[14,50,72,43],shoes:[22,90,56,10]};
-const doll=()=>{const f=el('div',{className:'body'});f.innerHTML='<svg id="doll" viewBox="0 0 200 400" aria-hidden="true"><defs><linearGradient id="g"><stop offset="0" stop-color="#9c9da1"/><stop offset=".22" stop-color="#dcdde0"/><stop offset=".42" stop-color="#f7f7f8"/><stop offset=".75" stop-color="#c9cacd"/><stop offset="1" stop-color="#929397"/></linearGradient><radialGradient id="h" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d6d7da"/><stop offset="1" stop-color="#909195"/></radialGradient></defs><g fill="url(#g)"><path d="M87 73Q87 84 75 87Q52 93 47 120L33 194Q25 209 34 227Q40 235 43 231L39 216L46 213L50 222Q58 214 51 198L66 134V214L68 358Q58 384 66 388H93Q99 386 96 358L98 238Q100 231 102 238L104 358Q101 386 107 388H134Q142 384 132 358L134 214V134L149 198Q142 214 150 222L154 213L161 216L157 231Q160 235 166 227Q175 209 167 194L153 120Q148 93 125 87Q113 84 113 73Z"/></g><circle cx="100" cy="43" r="34" fill="url(#h)"/><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".75"><path stroke-width="6" d="M71 108Q66 150 65 190M80 240L79 350M113 240L114 350"/><path stroke-width="3" d="M58 118L43 190M74 374h14M115 374h10"/></g><ellipse cx="87" cy="27" rx="9" ry="6" fill="#fff"/></svg>';return f};
+const doll=()=>{const f=el('div',{className:'body'});f.innerHTML='<svg id="doll" viewBox="0 0 200 400" aria-hidden="true"><defs><linearGradient id="g"><stop offset="0" stop-color="#9c9da1"/><stop offset=".22" stop-color="#dcdde0"/><stop offset=".42" stop-color="#f7f7f8"/><stop offset=".75" stop-color="#c9cacd"/><stop offset="1" stop-color="#929397"/></linearGradient><radialGradient id="h" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d6d7da"/><stop offset="1" stop-color="#909195"/></radialGradient></defs><g fill="url(#g)"><path d="M87 73Q87 84 75 87Q52 93 47 120L33 194Q25 209 34 227Q40 235 43 231L39 216L46 213L50 222Q58 214 51 198L66 134V214L68 358Q58 384 66 388H93Q99 386 96 358L98 238Q100 231 102 238L104 358Q101 386 107 388H134Q142 384 132 358L134 214V134L149 198Q142 214 150 222L154 213L161 216L157 231Q160 235 166 227Q175 209 167 194L153 120Q148 93 125 87Q113 84 113 73Z"/></g><circle cx="100" cy="43" r="34" fill="url(#h)"/><filter id="soft" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3.5"/></filter><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".55" filter="url(#soft)"><path stroke-width="7" d="M71 108Q66 150 65 190M80 240L79 350M113 240L114 350"/><path stroke-width="5" d="M58 118L43 190M74 374h14M115 374h10"/></g><ellipse cx="87" cy="27" rx="9" ry="6" fill="#fff"/></svg>';return f};
 function trim(){const{width:w,height:h}=shot.canvas,p=shot.ctx.getImageData(0,0,w,h).data;let a=w,b=h,c=0,d=0;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>20){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
  if(c<=a||d<=b)return null;const k=Math.min(1,500/Math.max(c-a,d-b)),out=el('canvas',{width:Math.ceil((c-a)*k),height:Math.ceil((d-b)*k)});out.getContext('2d').drawImage(shot.canvas,a,b,c-a,d-b,0,0,out.width,out.height);return out}
-function preview(box=$('#fit')){if(!box||!shot)return;const out=trim(),f=doll(),z=ZONES[shot.cat],len=shot.cat==='bottom'?{short:18,knee:28,long:43}[shot.len]:z[3];
- const zoom={top:1.5,bottom:1.5,shoes:2.6}[shot.cat],mid=(z[1]+len/2)*3;
+function preview(box=$('#fit')){if(!box||!shot)return;const out=trim();show(box,{cat:shot.cat,len:shot.len,size:shot.size,dy:shot.dy,src:out&&out.toDataURL()})}
+function show(box,it){const f=doll(),z=ZONES[it.cat],len=it.cat==='bottom'?{short:18,knee:28,long:43}[it.len||'long']:z[3];
+ const zoom={top:1.5,bottom:1.5,shoes:2.6}[it.cat],mid=(z[1]+len/2)*3;
  Object.assign(f.style,{position:'absolute',left:'calc(50% - 75px)',top:150-mid+'px',transform:'scale('+zoom+')',transformOrigin:'75px '+mid+'px'});
  const g=el('div',{className:'guide'});Object.assign(g.style,{left:z[0]+'%',top:z[1]+'%',width:z[2]+'%',height:len+'%'});
- if(out)f.append(garment({cat:shot.cat,len:shot.len,size:shot.size,dy:shot.dy,src:out.toDataURL()}));f.append(g);box.replaceChildren(f)}
+ if(it.src)f.append(garment(it));f.append(g);box.replaceChildren(f)}
 function slider(label,min,max,step,value,fn){return el('label',{},label,el('input',{type:'range',min,max,step,value,oninput:e=>fn(+e.target.value)}))}
 const LENS=[['short','Shorts'],['knee','Knee length'],['long','Full length']];
 function garment(i){const len=i.len||'long',b=[...ZONES[i.cat]];if(i.cat==='bottom')b[3]={short:18,knee:28,long:43}[len];b[1]+=i.dy||0;
@@ -114,6 +120,7 @@ Outfit(){
  CATS.forEach(([c,label],n)=>{const i=now[n],y=['37%','69%','94%'][n];
   const move=d=>{const l=lineup(c),at=l.findIndex(x=>x.id===i.id);pickId[c]=l[(at+d+l.length)%l.length].id;render()};
   [['‹',-1,'left','Previous '],['›',1,'right','Next ']].forEach(([t,d,side,w])=>{const a=btn(t,()=>move(d),'arrow');a.style.top=y;a.style[side]='0';a.disabled=!i;a.ariaLabel=w+label;stage.append(a)});
+  const tag=el('span',{className:'slotname'},i?label:'No '+label.toLowerCase());tag.style.top='calc('+y+' + 27px)';stage.append(tag);
   if(!i)return;
   fig.append(garment(i));
   if(isDirty(i))chips.push(btn((i.name||label)+': '+status(i)+'. Mark clean',()=>wash(i)))});
