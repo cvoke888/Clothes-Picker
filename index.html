@@ -39,7 +39,7 @@ nav button{padding:10px 7px;font-size:11.5px;border:0;background:none;box-shadow
 canvas{width:100%;border-radius:22px;touch-action:none;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/20px 20px}
 input[type=text],textarea{width:100%;font-size:16px;padding:12px 16px;border-radius:22px;border:1px solid var(--line);background:var(--sec);color:var(--ink)}textarea{min-height:90px}
 input[type=range]{width:100%;accent-color:var(--pri)}input[type=file]{display:none}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal button{padding:9px 0}.cal .worn{background:var(--pri);color:var(--on)}.cal .on{outline:3px solid var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal button{padding:9px 0}.cal .worn:not(.on)::after{content:"•";display:block;line-height:.4;font-size:18px}.cal button{height:44px;padding:0}.cal .on{outline:0}
 .backs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.backs button{height:100px;border-radius:24px;display:flex;align-items:flex-end;justify-content:center;padding:10px}.backs span{background:#fff;color:#222;border-radius:99px;padding:4px 12px}.backs .on{outline:3px solid var(--ink)}
 #note{background:var(--card);border-radius:18px;padding:10px 14px;margin-bottom:10px}#note:empty{display:none}
 body{font-weight:500}
@@ -62,7 +62,7 @@ nav{padding:7px;gap:4px}nav button{padding:12px 4px;font-size:12px}
 @media(prefers-reduced-motion:no-preference){.nudge img{animation:nudge .25s ease-out}}
 .tile,.wear{position:relative}.wear{position:absolute;pointer-events:auto;cursor:pointer}
 .tile.dirty::after,.wear.dirty::after,div.dirty::after{content:"";position:absolute;inset:18%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 4l12 12M16 4L4 16' stroke='%23e0262f' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
-div.dirty{position:relative}.arrow{z-index:6}
+div.dirty:not(.wear){position:relative}.arrow{z-index:6}
 .zoom{overflow:auto;max-height:55vh;border-radius:22px;margin:8px 0}.zoom canvas{border-radius:0;display:block}
 </style></head><body>
 <div id="sky"></div><main><div id="note" role="status"></div><div id="view">Opening your closet…</div></main><nav id="nav"></nav>
@@ -95,6 +95,11 @@ function lock(date){const ids=current().filter(Boolean).map(i=>i.id);if(!ids.len
 function fitter(id,i){const{id:_,...d}=i,box=el('div',{id:'fit'}),live={cat:i.cat,len:i.len,size:i.size||1,dy:i.dy||0,dx:i.dx||0,src:i.src};show(box,live);
  const row=(label,key,min,max,step)=>el('label',{},label,el('input',{type:'range',min,max,step,value:live[key],oninput:e=>{live[key]=+e.target.value;show(box,live)},onchange:()=>put(id,{...d,size:live.size,dy:live.dy,dx:live.dx})}));
  return[box,row('Size','size',.5,2.5,.02),row('Move up or down','dy',-15,15,.5),row('Move left or right','dx',-20,20,.5),btn('Recenter',()=>put(id,{...d,size:live.size,dx:0,dy:0}))]}
+async function backup(){const name='closet-backup-'+iso(new Date())+'.txt',file=new File([JSON.stringify({app:'closet',docs})],name,{type:'text/plain'});
+ if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file],title:'My closet backup'});return}catch(e){if(e.name==='AbortError')return}
+ const a=el('a',{href:URL.createObjectURL(file),download:name});document.body.append(a);a.click();a.remove();say('Backup downloaded. Attach that file to an email to yourself.')}
+async function restore(file){if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!=='closet'||!data.docs)throw 0;Object.assign(docs,data.docs);await local();render();say('Your backup was restored.')}catch(e){say('That isn’t a closet backup file.')}}
+function backupBox(){if(col)return null;return el('div',{},el('h2',{},'Backup'),el('p',{},'Email yourself a copy, and restore it if this phone loses your closet.'),el('div',{className:'row'},btn('Back up my closet',backup,'main'),el('label',{className:'btn'},'Restore a backup',el('input',{type:'file',accept:'.txt,text/plain',onchange:e=>restore(e.target.files[0])}))))}
 function itemPage(i){
  const{id,...d}=i,worn=wornDates(i),img=pic(i);img.className='big';
  const note=el('textarea',{value:i.note||'',placeholder:'Fit, what it goes with, how to wash it…',ariaLabel:'Notes',oninput:e=>{docs[id].note=e.target.value;local();if(col)col.doc(id).set(docs[id]).catch(()=>say('That note didn’t save.'))}});
@@ -130,6 +135,7 @@ const views={
 Outfit(){
  if(naming||!docs.prefs?.name){const f=el('input',{type:'text',placeholder:'Your name',maxLength:20,value:docs.prefs?.name||'',ariaLabel:'Your name'});return[el('h1',{},'What’s your name?'),f,el('div',{className:'row'},btn('Start my closet',()=>{const name=f.value.trim();if(name){naming=false;put('prefs',{...docs.prefs,kind:'prefs',name})}},'main'))]}
  const now=current(),fig=doll();
+ if(docs.prefs.hideDoll)fig.querySelector('#doll').style.visibility='hidden';
  const stage=el('div',{id:'stage'},fig),chips=[];
  CATS.forEach(([c,label],n)=>{const i=now[n],y=['37%','69%','94%'][n];
   const move=d=>{const l=lineup(c),at=l.findIndex(x=>x.id===i.id);pickId[c]=l[(at+d+l.length)%l.length].id;flash={c,d};render();flash=null};
@@ -142,7 +148,7 @@ Outfit(){
  const scenes=el('div',{className:'scenes',onscroll:e=>sceneX=e.target.scrollLeft},Object.entries(BACKS).map(([k,[name]])=>btn(name,()=>put('prefs',{...docs.prefs,kind:'prefs',bg:k}),(BACKS[docs.prefs?.bg]?docs.prefs.bg:'sunny')===k?'on':'')));
  requestAnimationFrame(()=>scenes.scrollLeft=sceneX);
  return[el('h1',{onclick:()=>{naming=true;render()},title:'Tap to change name'},docs.prefs.name+'’s Closet'),scenes,stage,
-  el('div',{className:'row center'},chips),el('div',{className:'row center'},btn(worn?'Change today’s outfit to this':'Wear this today',()=>lock(iso(new Date())),'main'),btn('Shuffle',()=>{CATS.forEach(([c])=>{const l=items(c),ok=l.filter(i=>!isDirty(i)),p=ok.length?ok:l;if(p.length)pickId[c]=p[Math.floor(Math.random()*p.length)].id});render()}))]},
+  el('div',{className:'row center'},chips),el('div',{className:'row center'},btn(docs.prefs.hideDoll?'Show mannequin':'Hide mannequin',()=>put('prefs',{...docs.prefs,hideDoll:!docs.prefs.hideDoll}))),el('div',{className:'row center'},btn(worn?'Change today’s outfit to this':'Wear this today',()=>lock(iso(new Date())),'main'),btn('Shuffle',()=>{CATS.forEach(([c])=>{const l=items(c),ok=l.filter(i=>!isDirty(i)),p=ok.length?ok:l;if(p.length)pickId[c]=p[Math.floor(Math.random()*p.length)].id});render()}))]},
 Add(){
  const pickFile=(label,cam)=>{const f=el('input',{type:'file',accept:'image/*',onchange:e=>load(e.target.files[0])});if(cam)f.capture='environment';return el('label',{className:'btn'+(cam?' main':'')},label,f)};
  const out=[el('h1',{},'Add clothes'),el('p',{},'Lay one piece flat on a plain surface that contrasts with it, and leave space around the edges.'),el('div',{className:'row'},pickFile('Take a photo',true),pickFile('Choose a photo'))];
@@ -166,6 +172,7 @@ Closet(){
  if(filter==='dirty'&&list.length)out.push(btn('Laundry done, mark all clean',async()=>{for(const i of list)await wash(i)},'main'));
  CATS.forEach(([c,l])=>{const g=list.filter(i=>i.cat===c);if(g.length)out.push(el('h2',{},l),el('div',{className:'grid'},g.map(i=>{const t=btn('',()=>{sel=i.id;render();scrollTo(0,0)},'tile'+(isDirty(i)?' dirty':''));t.replaceChildren(pic(i),i.name||'Unnamed');return t})))});
  if(!list.length)out.push(el('p',{},filter==='dirty'?'Nothing is dirty.':'Nothing here yet. Use Add to photograph your first piece.'));
+ out.push(backupBox());
  return out},
 Inspo(){
  const tiles=(list,fn,cls)=>el('div',{className:'grid'},list.map(i=>{const t=btn('',()=>fn(i),'tile'+(isDirty(i)?' dirty':'')+cls(i));t.replaceChildren(pic(i),i.name||'Unnamed',el('br'),i.cat==='shoes'?'Shoes':isDirty(i)?'Dirty':'Clean');return t}));
